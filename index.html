@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPS Fast Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col items-center p-4 sm:p-6 font-sans">
+
+
+    <header class="w-full max-w-3xl flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-indigo-400 tracking-tight">⚔️ Non-Transitive Arena</h1>
+            <p class="text-xs text-slate-400">Each move beats the next half of the circle</p>
+        </div>
+        <button id="openSettingsBtn"
+            class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl border border-slate-600 font-semibold transition cursor-pointer">
+            ⚙️ Settings (<span id="movesCountBadge">3</span>)
+        </button>
+    </header>
+
+    <section class="w-full max-w-3xl bg-slate-800/70 p-4 rounded-xl border border-slate-700 mb-6 shadow-md">
+        <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">🔒 Computer's Pre-Committed Move
+            (HMAC-SHA256):</div>
+        <div id="hmacDisplay" class="font-mono text-xs sm:text-sm text-emerald-400 break-all">Generating...</div>
+    </section>
+
+    <main class="w-full max-w-3xl flex flex-col items-center mb-8">
+        <h2 class="text-lg font-medium text-slate-300 mb-4">Choose your weapon:</h2>
+        <div id="movesContainer" class="flex flex-wrap justify-center gap-3 sm:gap-4 mb-6"></div>
+
+        <div id="resultBox"
+            class="hidden w-full bg-slate-800 p-6 rounded-2xl border border-slate-700 text-center shadow-xl">
+            <div id="winnerBanner" class="text-3xl font-black mb-2"></div>
+            <p id="movesSummary" class="text-slate-300 text-lg mb-4"></p>
+
+            <div class="bg-slate-950/80 p-3 rounded-xl text-left mb-4 border border-slate-800">
+                <div class="text-xs text-slate-400 mb-1"> Revealed Secret Key (Hex):</div>
+                <div id="secretKeyDisplay" class="font-mono text-xs text-amber-400 break-all"></div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+                <button id="verifyBtn"
+                    class="bg-emerald-600 hover:bg-emerald-500 px-5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+                    🔍 Verify Fairness
+                </button>
+                <button id="nextRoundBtn"
+                    class="bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+                    Next Round ➔
+                </button>
+            </div>
+            <div id="verifyMessage" class="mt-3 text-sm font-medium text-emerald-300"></div>
+        </div>
+    </main>
+
+    <section class="w-full max-w-3xl bg-slate-800/50 p-5 rounded-2xl border border-slate-700">
+        <h3 class="text-sm font-bold text-indigo-300 uppercase tracking-wider mb-3">🤖 AI Strategy & Rules Assistant
+        </h3>
+        <div id="chatHistory"
+            class="bg-slate-950/60 rounded-xl p-3 h-36 overflow-y-auto text-sm space-y-2 mb-3 border border-slate-800">
+            <div class="text-slate-400">Ask me anything! Example: <i>"What move wins against Rock?"</i>, <i>"Does Paper
+                    beat Rock?"</i>, or <i>"What is the best strategy?"</i></div>
+        </div>
+        <form id="chatForm" class="flex gap-2">
+            <input id="chatInput" type="text" placeholder="Ask about rules or winning moves..."
+                class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-indigo-500">
+            <button type="submit"
+                class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer">Ask</button>
+        </form>
+    </section>
+
+    <div id="settingsModal"
+        class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-slate-800 border border-slate-600 rounded-2xl w-full max-w-lg p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-white">⚙️ Game Settings</h2>
+                <button id="closeSettingsBtn"
+                    class="text-slate-400 hover:text-white text-xl font-bold cursor-pointer">✕</button>
+            </div>
+
+            <p class="text-xs text-slate-300 mb-3 bg-slate-900/80 p-3 rounded-lg border border-slate-700">
+                <b>Rules:</b> Drag items to reorder. Each move <b>loses to</b> the next half of the list and
+                <b>beats</b> the previous half. Total moves must be an <b>odd number ≥ 3</b>.
+            </p>
+
+            <ul id="sortableMovesList" class="space-y-2 max-h-64 overflow-y-auto mb-4 pr-1"></ul>
+
+            <div id="settingsError" class="hidden text-red-400 text-xs font-semibold mb-3"></div>
+
+            <div class="flex justify-between items-center pt-3 border-t border-slate-700">
+                <button id="addMoveBtn"
+                    class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer">
+                    + Add Move
+                </button>
+                <button id="saveSettingsBtn"
+                    class="bg-emerald-600 hover:bg-emerald-500 px-5 py-2 rounded-xl text-sm font-bold transition cursor-pointer">
+                    Save & Restart
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
